@@ -31,11 +31,16 @@ export const resolveMediaUrl = (url) => {
   return `${MEDIA_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
-// Bug C01 & C02: Wrong multipart field name ('thumbnail') + short 3000ms timeout.
-export const uploadImage = async (file) => {
+// Fixed C01 & C02: Use expected multipart field name ('file') + longer timeout (e.g., 30s) with caller override support.
+export const uploadImage = async (file, { fieldName = "file", timeout = 30000, signal } = {}) => {
   const formData = new FormData();
-  formData.append("thumbnail", file);
-  const res = await api.post("/upload", formData, { timeout: 3000 });
+  formData.append(fieldName, file);
+
+  const res = await api.post("/upload", formData, {
+    timeout,
+    ...(signal ? { signal } : {}),
+  });
+
   return res.data.url;
 };
 
